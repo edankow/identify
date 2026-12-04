@@ -331,6 +331,7 @@
 	let BATCH_SIZE = 30
     let CURRENT_COMMUNITY_ID = null;
     const COMMUNITY_VOTE_TASKS = new Map();
+    let pendingCommunityVoteCount = 0;
     let CURRENT_PLACE_ID = window.DEFAULT_PLACE_ID; // Default from header.js
     let OTHER_FILTERS = ""; // Default other filters
     let API_BASE = `https://api.inaturalist.org/v1/observations?taxon_id=${window.DEFAULT_TAXON}&only_id=false&fields=all`;
@@ -1456,6 +1457,24 @@ function autoSetRegionFromLocality(terms) {
         }
     }
 
+function warnBeforeLeavingWithPendingVote(event) {
+    event.preventDefault();
+    event.returnValue = true;
+}
+
+async function guardPendingCommunityVote(submission) {
+    pendingCommunityVoteCount++;
+    window.addEventListener("beforeunload", warnBeforeLeavingWithPendingVote);
+    try {
+        return await submission;
+    } finally {
+        pendingCommunityVoteCount--;
+        if (pendingCommunityVoteCount === 0) {
+            window.removeEventListener("beforeunload", warnBeforeLeavingWithPendingVote);
+        }
+    }
+}
+
 async function setCommunityTaxonStatus(taxonInfo, observationId = CURRENT_OBS_ID) {
     if (!observationId || !MY_TOKEN) {
         console.error("Missing Observation ID or Token");
@@ -1586,15 +1605,16 @@ function submitIdentificationShortcut(taxonId, cannotIdFurther) {
         ? getShortcutIdentificationBody(cannotIdFurther)
         : "";
     recordEdankoMention(identificationBody);
-    sendIdentification(observationId, taxonInfo.taxonId, identificationBody).then(idPosted => {
+    const submission = sendIdentification(observationId, taxonInfo.taxonId, identificationBody).then(idPosted => {
         if (!idPosted) {
             console.error(`Identification failed for observation ${observationId}`);
             showIdentificationPostError(observationId);
             return;
         }
-        if (cannotIdFurther) setCommunityTaxonStatus(taxonInfo, observationId);
-        else removeCommunityTaxonStatus(observationId);
+        if (cannotIdFurther) return setCommunityTaxonStatus(taxonInfo, observationId);
+        removeCommunityTaxonStatus(observationId);
     });
+    if (cannotIdFurther) guardPendingCommunityVote(submission);
     excludeAndNext(observationId);
 }
 
@@ -1756,15 +1776,16 @@ function submitConfirmedImmediateID() {
 
     // Submit the identification and explanation together in the background
     // so they cannot succeed or fail independently.
-    sendIdentification(pending.observationId, taxonId, commentBody).then(idPosted => {
+    const submission = sendIdentification(pending.observationId, taxonId, commentBody).then(idPosted => {
         if (!idPosted) {
             console.error(`Identification failed for observation ${pending.observationId}`);
             showIdentificationPostError(pending.observationId);
             return;
         }
-        if (markBestPossible) setCommunityTaxonStatus(submittedTaxon, pending.observationId);
-        else removeCommunityTaxonStatus(pending.observationId);
+        if (markBestPossible) return setCommunityTaxonStatus(submittedTaxon, pending.observationId);
+        removeCommunityTaxonStatus(pending.observationId);
     });
+    if (markBestPossible) guardPendingCommunityVote(submission);
 
     finishConfirmedImmediateID(pending.observationId);
 }
