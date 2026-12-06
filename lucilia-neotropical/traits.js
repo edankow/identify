@@ -12,7 +12,7 @@ const traits = [
     "category": "head",
     "title": "Is the length of the head at the height of the antennal bases more than half the height of the head? (see figure 66 in Whitworth 2006)",
     "weight": 2,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=17",
     "options": [
       {
         "label": "Head shorter; 'length of head at level of lunule less than half head height' (Whitworth 2006)",
@@ -29,7 +29,7 @@ const traits = [
     "category": "frons",
     "title": "Does the frons narrow between the vertex and the antennal bases?",
     "weight": 7,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=5",
     "options": [
       {
         "label": "more or less parallel-sided, frons width significantly more than 20% of the head width at narrowest point",
@@ -46,7 +46,7 @@ const traits = [
     "category": "frons",
     "title": "Frons width at narrowest (to help ID males).",
     "weight": 5,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=9",
     "options": [
       {
         "label": "at least 7% of the head width",
@@ -63,7 +63,7 @@ const traits = [
     "category": "frons",
     "title": "Frons width at narrowest (to help ID females).",
     "weight": 6,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=11",
     "options": [
       {
         "label": "less than 35% head width",
@@ -80,7 +80,7 @@ const traits = [
     "category": "frons",
     "title": "How widely separated are fronto-orbital plates? (for males).",
     "weight": 6,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=167",
     "options": [
       {
         "label": "strongly separated. See figures in Jones et al. 2019, p.174, 180",
@@ -101,7 +101,7 @@ const traits = [
     "category": "frons",
     "title": "Round/estimate frons width at narrowest (for males).",
     "weight": 1,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=9",
     "options": [
       {
         "label": "about 20% head width",
@@ -138,7 +138,7 @@ const traits = [
     "category": "frons",
     "title": "Ocellar triangle size (see p141 in Jones et al. 2019).",
     "weight": 3,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=141",
     "options": [
       {
         "label": "relatively small, with basal swelling extending less than halfway to lunule",
@@ -155,7 +155,7 @@ const traits = [
     "category": "frons",
     "title": "Parafacial width at level of lunule.",
     "weight": 3,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=179",
     "options": [
       {
         "label": "broader than the width of the first flagellomere",
@@ -172,7 +172,7 @@ const traits = [
     "category": "frons",
     "title": "Parafacial color? (figure on p.167 of Jones et al 2019)",
     "weight": 1,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=167",
     "options": [
       {
         "label": "\"orange\" (Whitworth 2014)",
@@ -205,7 +205,7 @@ const traits = [
     "category": "head",
     "title": "Color of setae on lower genae (be careful not to confuse genae with postgenae).",
     "weight": 1,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=173",
     "options": [
       {
         "label": "pale setae",
@@ -239,7 +239,7 @@ const traits = [
     "category": "head",
     "title": "Genal dilation (figure on p.167 of Jones et al 2019).",
     "weight": 1,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=167",
     "options": [
       {
         "label": "orangeish-white with lighter brown setae",
@@ -256,7 +256,7 @@ const traits = [
     "category": "frons",
     "title": "What angle do the three vertical setae form?",
     "weight": 1,
-    "link": "",
+    "link": "https://zookeys.pensoft.net/article/3908/element/2/11//",
     "options": [
       {
         "label": "a right angle",
@@ -273,7 +273,7 @@ const traits = [
     "category": "head",
     "title": "Setae below and behind postocular setae (see figures of mexicana and eximia in Jones et al. 2019).",
     "weight": 0,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=166",
     "options": [
       {
         "label": "pale and weak",
@@ -294,7 +294,7 @@ const traits = [
     "category": "head",
     "title": "Occipital setae behind inner vertical seta (see figures, e.g. in Jones et al. 2019)",
     "weight": 2,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=184",
     "options": [
       {
         "label": "a single seta.",
@@ -311,7 +311,7 @@ const traits = [
     "category": "head",
     "title": "How long is the first flagellomere relative to the height of the eye?",
     "weight": 2,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=147",
     "options": [
       {
         "label": "in length, less than half of the eye's height in lateral view",
@@ -324,7 +324,7 @@ const traits = [
     "category": "head",
     "title": "Palps color.",
     "weight": 3,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=144",
     "options": [
       {
         "label": "entirely yellow-orange",
@@ -379,7 +379,7 @@ const traits = [
     "category": "bodycolor",
     "title": "Color of thorax and abdomen? (unreliable for specimens that are no longer alive)",
     "weight": 5,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=27",
     "options": [
       {
         "label": "yellowish green",
@@ -428,7 +428,7 @@ const traits = [
     "category": "thorax",
     "title": "Are the posterior pair of presutural acrostichal setae much closer together to one another than they are to the posterior dorsocentral setae?",
     "weight": 1,
-    "link": "",
+    "link": "https://www.researchgate.net/profile/Terry-Whitworth/publication/270220615_First_record_of_Lucilia_bufonivora_Moniez_1876_Diptera_Calliphoridae_from_North_America_and_key_to_North_American_species_of_the_L_bufonivora_species_group/links/570faf7408aec95f06158813/First-record-of-Lucilia-bufonivora-Moniez-1876-Diptera-Calliphoridae-from-North-America-and-key-to-North-American-species-of-the-L-bufonivora-species-group.pdf#page=9",
     "options": [
       {
         "label": "No",
@@ -445,7 +445,7 @@ const traits = [
     "category": "thorax",
     "title": "Setae on posterior postpronotum (see figures, e.g. in Jones et al. 2019)",
     "weight": 1,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=185",
     "options": [
       {
         "label": "small and number 2-3",
@@ -462,7 +462,7 @@ const traits = [
     "category": "thorax",
     "title": "Setulae on posterior notopleuron (see figures, e.g. in Jones et al. 2019)",
     "weight": 1,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=185",
     "options": [
       {
         "label": "small and number 2-3",
@@ -479,7 +479,7 @@ const traits = [
     "category": "thorax",
     "title": "# of post-sutural acrostichal pairs.",
     "weight": 7,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=19",
     "options": [
       {
         "label": "two",
@@ -496,7 +496,7 @@ const traits = [
     "category": "thorax",
     "title": "Is a pre-sutural intra-alar seta present?",
     "weight": 0,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=146",
     "options": [
       {
         "label": "present",
@@ -509,7 +509,7 @@ const traits = [
     "category": "thorax",
     "title": "# of postsutural intra-alar setae",
     "weight": 1,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=146",
     "options": [
       {
         "label": "two",
@@ -522,7 +522,7 @@ const traits = [
     "category": "wings",
     "title": "Does the subcostal sclerite (ventral wing base) have setae?",
     "weight": 0,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=140",
     "options": [
       {
         "label": "no setae",
@@ -539,7 +539,7 @@ const traits = [
     "category": "wings",
     "title": "What color is the basicosta?",
     "weight": 8,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=21",
     "options": [
       {
         "label": "brown",
@@ -573,7 +573,7 @@ const traits = [
     "category": "wings",
     "title": "What color is the lower calypter?",
     "weight": 0,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=152",
     "options": [
       {
         "label": "brown",
@@ -624,7 +624,7 @@ const traits = [
     "category": "abdomen",
     "title": "Are there long, erect setae in the middle of the posterior margin of tergite 3 (the first abdominal segment beyond the scutellum)?",
     "weight": 2,
-    "link": "",
+    "link": "https://edankow.github.io/identify/lucilia/lucilia_us_canada.pdf#page=32",
     "options": [
       {
         "label": "without \"especially strong or erect\" median marginal setae (Whitworth 2006)",
@@ -687,7 +687,7 @@ const traits = [
     "category": "terminalia",
     "title": "Male cercus, in lateral view",
     "weight": 0,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=153",
     "options": [
       {
         "label": "with apical hook",
@@ -700,7 +700,7 @@ const traits = [
     "category": "terminalia",
     "title": "Female ovipositor, in ventral view",
     "weight": 0,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=154",
     "options": [
       {
         "label": "with ST7 narrowing posteriorly, and ST8 elongate and parallel-sided",
@@ -709,19 +709,11 @@ const traits = [
     ]
   },
   {
-    "id": "male_surstylus",
-    "category": "terminalia",
-    "title": "Male surstylus",
-    "weight": 0,
-    "link": "",
-    "options": []
-  },
-  {
     "id": "male_terminalia",
     "category": "terminalia",
     "title": "Male cerci",
     "weight": 0,
-    "link": "",
+    "link": "https://cjai.biologicalsurvey.ca/wp-content/uploads/2021/01/jwm_39.pdf#page=168",
     "options": [
       {
         "label": "posteriorly parallel; see Jones et al. 2019",
@@ -732,14 +724,6 @@ const traits = [
         "description": "Male cerci posteriorly divergent; see Jones et al. 2019."
       }
     ]
-  },
-  {
-    "id": "morphometrics_bufonivora_elongata",
-    "category": "head",
-    "title": "Morphometrics: antenna size bufonivora-elongata",
-    "weight": 0,
-    "link": "",
-    "options": []
   },
   {
     "id": "coxopleural_streak",
