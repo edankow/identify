@@ -14,6 +14,14 @@
 </head>
 <body>
 
+<dialog id="guide-development-dialog" aria-labelledby="guide-development-title" aria-describedby="guide-development-description">
+    <h2 id="guide-development-title">Guide in development</h2>
+    <p id="guide-development-description">This identification guide is still in development. Its species coverage and identification characters may be incomplete.</p>
+    <form method="dialog">
+        <button type="submit" class="btn-id" autofocus>Continue to guide</button>
+    </form>
+</dialog>
+
 <div id="modal-filters" class="modal">
     <div class="modal-content">
         <h3>Add Extra URL Filters</h3>
@@ -175,6 +183,7 @@
             <div id="main-title">Loading title...</div>
             <button type="button" onclick="openWelcomeModal()" title="About this key" aria-label="About this key" style="width:22px; height:22px; border-radius:50%; border:1px solid #aaa; background:#555; color:white; font-weight:bold; cursor:pointer; line-height:1; padding:0;">i</button>
         </div>
+        <div id="guide-development-banner" hidden>Guide in development</div>
     </div>
 
 <div class="workspace-view-controls">
@@ -360,6 +369,15 @@ function refreshObservationApiBase() {
     API_BASE = `https://api.inaturalist.org/v1/observations?taxon_id=${encodeURIComponent(CURRENT_TAXON_ID)}&only_id=false&fields=all`;
 }
 
+function getQueuePlaceFilter(placeId = CURRENT_PLACE_ID) {
+    return placeId ? `&place_id=${encodeURIComponent(placeId)}` : '';
+}
+
+function getDefaultQueueFilters() {
+    const excludedPlaces = window.HEADER_DATA?.DEFAULT_EXCLUDED_PLACE_IDS;
+    return excludedPlaces ? `&not_in_place=${encodeURIComponent(excludedPlaces)}` : '';
+}
+
 function getQueueSearchFilters() {
     const params = new URLSearchParams(OTHER_FILTERS.replace(/^&/, ''));
     if (!params.has('quality_grade')) {
@@ -415,6 +433,17 @@ function loadFiltersFromURL() {
         }
     });
 
+    // Upgrade bookmarks made while the Neotropical coverage IDs were exclusions.
+    if (window.REGION_SET === 'neotropical' && !filterParams.get('place_id') &&
+        extraFilters.get('not_in_place') === window.DEFAULT_PLACE_ID) {
+        extraFilters.delete('not_in_place');
+    }
+    if (CURRENT_PLACE_ID === window.DEFAULT_PLACE_ID) {
+        for (const [key, value] of new URLSearchParams(getDefaultQueueFilters().slice(1))) {
+            if (!extraFilters.has(key)) extraFilters.set(key, value);
+        }
+    }
+
     OTHER_FILTERS = extraFilters.toString();
     if (OTHER_FILTERS) OTHER_FILTERS = '&' + OTHER_FILTERS;
     refreshObservationApiBase();
@@ -469,7 +498,7 @@ function toggleIdentifyOwnObservations() {
         };
         CURRENT_TAXON_ID = window.DEFAULT_TAXON;
         CURRENT_PLACE_ID = window.DEFAULT_PLACE_ID;
-        OTHER_FILTERS = '';
+        OTHER_FILTERS = getDefaultQueueFilters();
         IDENTIFY_OWN_OBSERVATIONS = true;
     } else {
         IDENTIFY_OWN_OBSERVATIONS = false;
@@ -1019,7 +1048,8 @@ function copyNarrativeToClipboard() {
         queueCountEl.innerText = " (Refilling buffer...)";
         try {
             const excludedIds = FINISHED_OBS_IDS.length > 0 ? `&not_id=${FINISHED_OBS_IDS.join(',')}` : '';
-            const filteredURL = `${API_BASE}&per_page=${BATCH_SIZE}&place_id=${CURRENT_PLACE_ID}${getQueueSearchFilters()}${getAccountQueueFilters()}${excludedIds}`;
+            const placeFilter = getQueuePlaceFilter();
+            const filteredURL = `${API_BASE}&per_page=${BATCH_SIZE}${placeFilter}${getQueueSearchFilters()}${getAccountQueueFilters()}${excludedIds}`;
             const response = await fetch(filteredURL, { headers: { "Authorization": `Bearer ${MY_TOKEN}` } });
             const data = await response.json();
             TOTAL_API_RESULTS = data.total_results || 0;
@@ -1079,18 +1109,17 @@ function prepareObservation(obs) {
 
     const placePromise = (async () => {
         let geoHierarchy = "Location Unknown";
-        let locationTerms = [];
+        let localityPlaces = [];
         if (obs.place_ids?.length > 0) {
             try {
-                const details = await getPlaceDetails(obs.place_ids);
-                const places = details.filter(p => p && [0, 10, 20].includes(p.admin_level));
-                locationTerms = places.map(p => p.name);
+                localityPlaces = (await getPlaceDetails(obs.place_ids)).filter(Boolean);
+                const places = localityPlaces.filter(place => [0, 10, 20].includes(place.admin_level));
                 geoHierarchy = places.sort((a, b) => a.admin_level - b.admin_level).map(p => p.name).join(' » ');
             } catch (error) {
                 console.error("Place fetch failed", error);
             }
         }
-        return { geoHierarchy, locationTerms };
+        return { geoHierarchy, localityPlaces };
     })();
 
     const images = (obs.observation_photos || []).map((entry, index) => {
@@ -1197,10 +1226,10 @@ async function displayObservation(obs) {
     // Capture the community taxon ID from the queue data.
     CURRENT_COMMUNITY_ID = obs.taxon?.id || null;
 
-    const { geoHierarchy, locationTerms } = await prepared.placePromise;
+    const { geoHierarchy, localityPlaces } = await prepared.placePromise;
     if (CURRENT_OBS_ID !== obs.id) return;
 
-    const regionWasApplied = autoSetRegionFromLocality(locationTerms);
+    const regionWasApplied = autoSetRegionFromLocality(localityPlaces);
     setIdentificationShortcutsReady(regionWasApplied);
 
     renderObservations([obs], geoHierarchy);
@@ -1208,14 +1237,39 @@ async function displayObservation(obs) {
 
 
 
-function autoSetRegionFromLocality(terms) {
-    if (!terms || terms.length === 0) return false;
+function normalizePlaceName(name) {
+    return String(name ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+}
 
-    // Match locality terms against the configured region definitions, from
-    // the most specific term to the most general.
-    const match = regions.find(r => 
-        terms.some(term => term.toLowerCase() === r.name.toLowerCase())
-    );
+function findRegionFromLocality(places) {
+    const regionByName = new Map(regions.flatMap(region =>
+        [region.name, ...(region.inatAliases ?? [])].map(name => [normalizePlaceName(name), region])
+    ));
+    const matches = places.flatMap(place => {
+        // Some Caribbean islands are represented by places without an admin level.
+        if (window.REGION_SET !== 'neotropical' && ![0, 10, 20].includes(place.admin_level)) return [];
+        const region = regionByName.get(normalizePlaceName(place.name)) ||
+            regionByName.get(normalizePlaceName(place.display_name));
+        return region ? [{ place, region }] : [];
+    });
+
+    matches.sort((a, b) => {
+        if (a.place.id !== b.place.id) {
+            if (a.place.ancestor_place_ids?.includes(b.place.id)) return -1;
+            if (b.place.ancestor_place_ids?.includes(a.place.id)) return 1;
+        }
+        const aArea = a.place.bbox_area ?? Infinity;
+        const bArea = b.place.bbox_area ?? Infinity;
+        return aArea === bArea
+            ? (b.place.admin_level ?? -1) - (a.place.admin_level ?? -1)
+            : aArea - bArea;
+    });
+    return matches[0]?.region;
+}
+
+function autoSetRegionFromLocality(places) {
+    const match = findRegionFromLocality(places);
 
     if (match) {
         currentFilters.region = match.code;
@@ -1898,7 +1952,7 @@ function finishConfirmedImmediateID(observationId) {
         answered.sort((a, b) => answerOrder.indexOf(a.id) - answerOrder.indexOf(b.id));
         const sortedUnanswered = unanswered.map(q => {
             const hValue = parseFloat(calculateTraitUtility(q.id, currentMatches));
-            const score = hValue * (q.weight || 1);
+            const score = hValue * (q.weight ?? 1);
             const intensity = Math.min(score / 5, 1); 
             return { ...q, score, bgColor: `hsl(30, ${intensity * 100}%, ${95 - (intensity * 25)}%)` };
         }).sort((a, b) => b.score - a.score);
@@ -2182,7 +2236,7 @@ function finishConfirmedImmediateID(observationId) {
     // Check if everything left is 0 score (Confirmation Mode)
     const isConfirmationMode = unanswered.every(q => {
         const hValue = parseFloat(calculateTraitUtility(q.id, currentMatches));
-        return (hValue * (q.weight || 1)) <= 0;
+        return (hValue * (q.weight ?? 1)) <= 0;
     });
 
 	if (isConfirmationMode && !wasConfirmationMode) {
@@ -2674,12 +2728,14 @@ function escapeRegionString(value) {
                     ${commonTaxa.map((taxonName, index) => {
                                 // Resolve the configured taxon ID for the breadcrumb link.
                                 const taxonData = taxa.find(t => t.name === taxonName);
-                                const url = taxonData ? `https://www.inaturalist.org/taxa/${taxonData.taxonId}` : '#';
+                                const taxonLabel = taxonData?.taxonId
+                                    ? `<a href="https://www.inaturalist.org/taxa/${taxonData.taxonId}" target="_blank" style="color: inherit; text-decoration: none;">${taxonName}</a>`
+                                    : taxonName;
                                 const isActive = index === commonTaxa.length - 1 ? 'breadcrumb-active' : '';
                 
                                 return `
                                     <span class="breadcrumb-item ${isActive}">
-                                        » <a href="${url}" target="_blank" style="color: inherit; text-decoration: none;">${taxonName}</a>
+                                        » ${taxonLabel}
                                     </span>
                                 `;
                             }).join('')}
@@ -2802,7 +2858,17 @@ function escapeRegionString(value) {
         updateUI();
     }
 
+    function showGuideDevelopmentNotice() {
+        if (!window.DATASET_GUIDES?.[window.ACTIVE_DATASET]?.inDevelopment) return;
+
+        document.getElementById('guide-development-banner').hidden = false;
+        const dialog = document.getElementById('guide-development-dialog');
+        dialog.addEventListener('cancel', event => event.preventDefault());
+        dialog.showModal();
+    }
+
     window.onload = () => {
+        showGuideDevelopmentNotice();
         
 	// Populate dataset-specific title and About content.
 	const titleDiv = document.getElementById("main-title");
@@ -2946,7 +3012,7 @@ function jumpToNextQuestion() {
     // 3. Use the same utility ordering as the question menu.
     const sortedRemaining = remaining.map(q => {
         const hValue = parseFloat(calculateTraitUtility(q.id, currentMatches));
-        const score = hValue * (q.weight || 1);
+        const score = hValue * (q.weight ?? 1);
         return { ...q, score };
     }).sort((a, b) => b.score - a.score);
 
@@ -3126,7 +3192,8 @@ async function searchBoundaryObservation(source = FOCUSED_GROUP_SOURCE || 'butto
         // "my observations" mode or custom URL filters from the current queue.
         IDENTIFY_OWN_OBSERVATIONS = false;
         UNREVIEWED_QUEUE_FILTERS = null;
-        OTHER_FILTERS = '';
+        OTHER_FILTERS = getDefaultQueueFilters();
+        CURRENT_PLACE_ID = window.REGION_SET === 'neotropical' ? window.DEFAULT_PLACE_ID : '6217,1';
         updateIdentifyOwnObservationsLink();
 
         // Always begin a focused-group search from this key's configured taxon,
@@ -3143,13 +3210,11 @@ async function searchBoundaryObservation(source = FOCUSED_GROUP_SOURCE || 'butto
             ? `&not_id=${FINISHED_OBS_IDS.join(",")}`
             : "";
 
-        const cleanedFilters = "";
-
         const ascURL =
             `${API_BASE}` +
             `&per_page=1` +
             `&order=asc` +
-            `&place_id=6217,1` +
+            getQueuePlaceFilter() +
             `${getQueueSearchFilters()}` +
             `${getAccountQueueFilters()}` +
             `${excludedIds}`;
@@ -3197,13 +3262,16 @@ async function searchBoundaryObservation(source = FOCUSED_GROUP_SOURCE || 'butto
             place => place.admin_level === 20
         );
 
-        if (!statePlace) {
-            alert("Couldn't determine the state or province.");
+        const boundaryPlace = statePlace || (window.REGION_SET === 'neotropical'
+            ? placesData.results?.find(place => place.admin_level === 0)
+            : null);
+        if (!boundaryPlace) {
+            alert("Couldn't determine the region for the focused group.");
             return;
         }
 
         CURRENT_TAXON_ID = taxonID;
-        CURRENT_PLACE_ID = statePlace.id;
+        CURRENT_PLACE_ID = boundaryPlace.id;
 
         API_BASE =
             `https://api.inaturalist.org/v1/observations` +
@@ -3212,7 +3280,7 @@ async function searchBoundaryObservation(source = FOCUSED_GROUP_SOURCE || 'butto
             `&fields=all`;
 
         // Keep the focused queue ordered oldest-first.
-        OTHER_FILTERS = cleanedFilters + 
+        OTHER_FILTERS = getDefaultQueueFilters() +
              `&rank=${encodeURIComponent(taxonRank)}` +"&order=asc";
 
         setFocusedGroupActive(true, source);

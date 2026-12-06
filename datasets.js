@@ -2,12 +2,22 @@
 window.DATASET_LISTS = Object.freeze({
   index: Object.freeze([
     "lucilia",
-    "pollenia"
+    "pollenia",
+    "lucilia-neotropical"
   ]),
   editor: Object.freeze([
     "lucilia",
-    "pollenia"
+    "pollenia",
+    "lucilia-neotropical"
   ])
+});
+
+// Guide metadata used by the chooser and the public identification page.
+window.DATASET_GUIDES = Object.freeze({
+  "lucilia-neotropical": Object.freeze({
+    title: "Lucilia (Neotropical)",
+    inDevelopment: true
+  })
 });
 
 window.showDatasetChooser = function showDatasetChooser(pageKey, includeNewDataset = false) {
@@ -32,7 +42,9 @@ window.showDatasetChooser = function showDatasetChooser(pageKey, includeNewDatas
   datasets.forEach(dataset => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = dataset.charAt(0).toUpperCase() + dataset.slice(1);
+    const guide = window.DATASET_GUIDES[dataset];
+    const title = guide?.title ?? (dataset.charAt(0).toUpperCase() + dataset.slice(1));
+    button.textContent = guide?.inDevelopment ? title + " (in development)" : title;
     button.style.cssText = "width:100%;padding:12px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font:600 16px system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;text-align:left";
     button.addEventListener("mouseenter", () => { button.style.background = "#eff6ff"; button.style.borderColor = "#3b82f6"; });
     button.addEventListener("mouseleave", () => { button.style.background = "#f8fafc"; button.style.borderColor = "#cbd5e1"; });

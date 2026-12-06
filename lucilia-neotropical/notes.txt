@@ -1,0 +1,8 @@
+a lot of morphological information not yet added from these keys/descriptions:
+Tantawi, Sinclair, 2013. An update of the blow flies (Diptera: Calliphoridae) of the Galápagos Islands, and first record of Chrysomya rufifacies (Macquart) from mainland Ecuador. Zootaxa 3: 237-250
+
+Whitworth, 2010. Keys to the genera and species of blow flies (Diptera: Calliphoridae) of the WestIndies and description of a new species of Lucilia Robineau-Desvoidy. Zootaxa.
+
+whitworth 2014 -- didnt add parts of paper from couplet 4 of key on page 12 onward, except for table 2
+
+Whitworth-2023 A new species of Lucilia Robineau-Desvoidy Diptera, Calliphoridae from the Amazon <-- biggest priority; only added basic distribution
